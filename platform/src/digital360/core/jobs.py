@@ -9,6 +9,11 @@
 
 Un handler peut être exécuté plus d'une fois (crash après un appel externe) : il doit
 être idempotent.
+
+Le worker n'interroge pas la base en continu : une base serverless (Neon) facturée au
+temps d'activité ne se mettrait jamais en veille. Il dort jusqu'à la prochaine tâche
+planifiée (au plus `max_idle`), et `enqueue` réveille les workers du même processus dès
+que la transaction qui crée la tâche est validée.
 """
 
 import asyncio
@@ -29,6 +34,7 @@ from sqlalchemy import (
     String,
     Text,
     Uuid,
+    event,
     func,
     select,
     text,
@@ -46,6 +52,19 @@ from digital360.core.tenancy import staff_transaction
 logger = logging.getLogger("digital360.jobs")
 
 MAX_ERROR_LENGTH = 2000
+# Délai minimal entre deux tours : évite une boucle serrée si la prochaine tâche est due
+# mais verrouillée par un autre worker
+MIN_IDLE_SECONDS = 1.0
+# Base injoignable : nouvel essai sans attendre `max_idle`
+ERROR_RETRY_SECONDS = 30.0
+
+# Workers de ce processus en attente, avec leur boucle (le réveil peut venir d'un autre thread)
+_local_wakers: set[tuple[asyncio.AbstractEventLoop, asyncio.Event]] = set()
+
+
+def _wake_local_workers(_session: Any) -> None:
+    for loop, wake in list(_local_wakers):
+        loop.call_soon_threadsafe(wake.set)
 
 
 class JobStatus(StrEnum):
@@ -153,7 +172,11 @@ async def enqueue(
         )
         .returning(Job.id)
     )
-    return (await session.execute(statement)).scalar_one_or_none()
+    job_id = (await session.execute(statement)).scalar_one_or_none()
+    # Réveil après validation seulement : avant, le worker ne verrait pas encore la tâche
+    if not event.contains(session.sync_session, "after_commit", _wake_local_workers):
+        event.listen(session.sync_session, "after_commit", _wake_local_workers)
+    return job_id
 
 
 async def publish(
@@ -201,14 +224,14 @@ class Worker:
         registry: JobRegistry,
         *,
         worker_id: str,
-        poll_interval: float = 1.0,
+        max_idle: timedelta = timedelta(minutes=15),
         lock_timeout: timedelta = timedelta(minutes=10),
         backoff: Callable[[int], timedelta] = default_backoff,
     ) -> None:
         self.session_factory = session_factory
         self.registry = registry
         self.worker_id = worker_id
-        self.poll_interval = poll_interval
+        self.max_idle = max_idle
         self.lock_timeout = lock_timeout
         self.backoff = backoff
 
@@ -291,15 +314,53 @@ class Worker:
             )
             return len(result.all())
 
+    async def seconds_until_next_job(self) -> float:
+        """Attente avant la prochaine tâche planifiée, bornée par `max_idle`."""
+        max_idle = self.max_idle.total_seconds()
+        async with staff_transaction(self.session_factory) as session:
+            delay = (
+                await session.execute(
+                    select(func.extract("epoch", func.min(Job.run_at) - func.now())).where(
+                        Job.status == JobStatus.PENDING
+                    )
+                )
+            ).scalar_one_or_none()
+        if delay is None:
+            return max_idle
+        return min(max(float(delay), MIN_IDLE_SECONDS), max_idle)
+
     async def run_forever(self, stop: asyncio.Event) -> None:
-        while not stop.is_set():
-            try:
-                await self.recover_stale()
-                while not stop.is_set() and await self.run_once():
-                    pass
-            except Exception:
-                # Base momentanément injoignable : on réessaie au tour suivant au lieu de
-                # mourir (le worker intégré à l'API ne serait pas redémarré)
-                logger.exception("boucle du worker interrompue", extra={"worker": self.worker_id})
-            with contextlib.suppress(TimeoutError):
-                await asyncio.wait_for(stop.wait(), timeout=self.poll_interval)
+        wake = asyncio.Event()
+        waker = (asyncio.get_running_loop(), wake)
+        _local_wakers.add(waker)
+        try:
+            while not stop.is_set():
+                # Effacé avant de vider la file : une tâche validée pendant le tour
+                # déclenche un nouveau tour immédiat
+                wake.clear()
+                try:
+                    await self.recover_stale()
+                    while not stop.is_set() and await self.run_once():
+                        pass
+                    delay = await self.seconds_until_next_job()
+                except Exception:
+                    # Base momentanément injoignable : on réessaie plus tard au lieu de
+                    # mourir (le worker intégré à l'API ne serait pas redémarré)
+                    logger.exception(
+                        "boucle du worker interrompue", extra={"worker": self.worker_id}
+                    )
+                    delay = min(ERROR_RETRY_SECONDS, self.max_idle.total_seconds())
+                await _wait_for_any(stop, wake, wait_seconds=delay)
+        finally:
+            _local_wakers.discard(waker)
+
+
+async def _wait_for_any(*events: asyncio.Event, wait_seconds: float) -> None:
+    waiters = [asyncio.create_task(item.wait()) for item in events]
+    try:
+        await asyncio.wait(waiters, timeout=wait_seconds, return_when=asyncio.FIRST_COMPLETED)
+    finally:
+        for waiter in waiters:
+            waiter.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await asyncio.gather(*waiters, return_exceptions=True)

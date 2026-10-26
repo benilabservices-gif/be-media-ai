@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from datetime import timedelta
 from typing import Any
@@ -191,3 +192,53 @@ async def test_should_fan_out_event_to_each_subscriber_once(
         pass
 
     assert sorted(handled) == ["notify:INV-1", "start:INV-1"]
+
+
+async def test_should_wake_idle_worker_when_enqueuing_transaction_commits(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    registry = JobRegistry()
+    handled = asyncio.Event()
+
+    @registry.job("test.wake")
+    async def wake(_: AsyncSession, __: dict[str, Any]) -> None:
+        handled.set()
+
+    # Sans réveil, le worker dormirait une heure : la tâche ne serait pas traitée à temps
+    worker = Worker(session_factory, registry, worker_id="test-worker", max_idle=timedelta(hours=1))
+    stop = asyncio.Event()
+    worker_task = asyncio.create_task(worker.run_forever(stop))
+    try:
+        await asyncio.sleep(0.5)
+        async with staff_transaction(session_factory) as session:
+            await enqueue(session, "test.wake", {})
+
+        await asyncio.wait_for(handled.wait(), timeout=5)
+    finally:
+        stop.set()
+        await asyncio.wait_for(worker_task, timeout=5)
+
+
+async def test_should_wait_max_idle_when_queue_is_empty(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    worker = Worker(
+        session_factory, JobRegistry(), worker_id="test-worker", max_idle=timedelta(minutes=15)
+    )
+
+    assert await worker.seconds_until_next_job() == 15 * 60
+
+
+async def test_should_wait_until_next_scheduled_job(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    async with staff_transaction(session_factory) as session:
+        now = await session.scalar(text("SELECT now()"))
+        await enqueue(session, "test.later", {}, run_at=now + timedelta(minutes=5))
+    worker = Worker(
+        session_factory, JobRegistry(), worker_id="test-worker", max_idle=timedelta(minutes=15)
+    )
+
+    delay = await worker.seconds_until_next_job()
+
+    assert 4 * 60 < delay <= 5 * 60
