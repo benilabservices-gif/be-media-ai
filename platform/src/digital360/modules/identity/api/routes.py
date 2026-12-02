@@ -108,7 +108,7 @@ async def get_csrf_token(request: Request, response: Response) -> CsrfResponse:
 async def register(
     body: RegisterRequest, request: Request, response: Response, auth: Auth, client: Client
 ) -> SessionResponse:
-    _limiter(request).hit(f"register:ip:{client.ip}", REGISTER_PER_IP)
+    _limiter(request).hit_per_ip("register", client.ip, client.peer_ip, REGISTER_PER_IP)
     user, issued = await auth.register(
         email=body.email,
         password=body.password,
@@ -129,7 +129,7 @@ async def login(
 ) -> SessionResponse:
     limiter = _limiter(request)
     email_key = f"login:email:{normalize_email(body.email)}"
-    limiter.hit(f"login:ip:{client.ip}", LOGIN_PER_IP)
+    limiter.hit_per_ip("login", client.ip, client.peer_ip, LOGIN_PER_IP)
     limiter.hit(email_key, LOGIN_PER_EMAIL)
     user, issued = await auth.login(email=body.email, password=body.password, client=client)
     limiter.reset(email_key)
@@ -163,7 +163,7 @@ async def forgot_password(
 ) -> None:
     """Envoie un lien de réinitialisation si le compte existe. Réponse identique sinon."""
     limiter = _limiter(request)
-    limiter.hit(f"forgot:ip:{client.ip}", FORGOT_PER_IP)
+    limiter.hit_per_ip("forgot", client.ip, client.peer_ip, FORGOT_PER_IP)
     limiter.hit(f"forgot:email:{normalize_email(body.email)}", FORGOT_PER_EMAIL)
     await resets.request(body.email)
 
@@ -177,7 +177,7 @@ async def reset_password(
     body: PasswordResetRequest, request: Request, resets: Resets, client: Client
 ) -> None:
     """Change le mot de passe et ferme toutes les sessions : l'utilisateur se reconnecte."""
-    _limiter(request).hit(f"reset:ip:{client.ip}", RESET_PER_IP)
+    _limiter(request).hit_per_ip("reset", client.ip, client.peer_ip, RESET_PER_IP)
     await resets.reset(token=body.token, new_password=body.password, client=client)
 
 

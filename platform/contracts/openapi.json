@@ -5928,6 +5928,13 @@
         "title": "PassportOut",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "sessionCookie": {
+        "in": "cookie",
+        "name": "d360_session",
+        "type": "apiKey"
+      }
     }
   },
   "info": {
@@ -6043,6 +6050,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get Audit Logs",
         "tags": [
           "admin"
@@ -6064,6 +6076,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin List Closers",
         "tags": [
           "admin"
@@ -6110,6 +6127,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Set Closer Status",
         "tags": [
           "admin"
@@ -6160,6 +6182,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin List Statements",
         "tags": [
           "admin"
@@ -6214,6 +6241,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Pay Statement",
         "tags": [
           "admin"
@@ -6235,6 +6267,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get Dashboard",
         "tags": [
           "admin"
@@ -6313,6 +6350,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin List Diagnostics",
         "tags": [
           "admin"
@@ -6334,6 +6376,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Orphan Diagnostics",
         "tags": [
           "admin"
@@ -6376,6 +6423,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Purge Orphan Diagnostics",
         "tags": [
           "admin"
@@ -6413,6 +6465,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Delete Diagnostic",
         "tags": [
           "admin"
@@ -6508,6 +6565,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin List Organizations",
         "tags": [
           "admin"
@@ -6551,6 +6613,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Get Organization",
         "tags": [
           "admin"
@@ -6605,6 +6672,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Set Referral",
         "tags": [
           "admin"
@@ -6652,6 +6724,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Delete Organization",
         "tags": [
           "admin"
@@ -6696,6 +6773,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Deletion Preview",
         "tags": [
           "admin"
@@ -6739,6 +6821,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "List Overrides",
         "tags": [
           "admin"
@@ -6790,6 +6877,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Grant Override",
         "tags": [
           "admin"
@@ -6836,6 +6928,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Revoke Override",
         "tags": [
           "admin"
@@ -6889,6 +6986,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Set Google Setup",
         "tags": [
           "admin"
@@ -6932,6 +7034,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get Organization Overview",
         "tags": [
           "admin"
@@ -6975,6 +7082,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Get Performance",
         "tags": [
           "admin"
@@ -7029,6 +7141,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Renew Subscription",
         "tags": [
           "admin"
@@ -7083,6 +7200,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Delete Report",
         "tags": [
           "admin"
@@ -7153,6 +7275,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Save Report",
         "tags": [
           "admin"
@@ -7207,6 +7334,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Direct Sale",
         "tags": [
           "admin"
@@ -7285,6 +7417,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin List Purchase Requests",
         "tags": [
           "admin"
@@ -7338,6 +7475,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Update Purchase Request",
         "tags": [
           "admin"
@@ -7392,6 +7534,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Record Balance Payment",
         "tags": [
           "admin"
@@ -7446,6 +7593,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Void Duplicate Payment",
         "tags": [
           "admin"
@@ -7467,6 +7619,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "List Staff",
         "tags": [
           "admin"
@@ -7506,6 +7663,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Grant Staff Role",
         "tags": [
           "admin"
@@ -7550,6 +7712,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Revoke Staff Role",
         "tags": [
           "admin"
@@ -7605,6 +7772,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin List Subscriptions",
         "tags": [
           "admin"
@@ -7683,6 +7855,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin List",
         "tags": [
           "admin"
@@ -7726,6 +7903,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Get",
         "tags": [
           "admin"
@@ -7770,6 +7952,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Get Design Prompt",
         "tags": [
           "admin"
@@ -7821,6 +8008,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Save Design Prompt",
         "tags": [
           "admin"
@@ -7860,6 +8052,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Design Prompt Pdf",
         "tags": [
           "admin"
@@ -7904,6 +8101,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Regenerate Design Prompt",
         "tags": [
           "admin"
@@ -7957,6 +8159,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Admin Transition",
         "tags": [
           "admin"
@@ -8238,6 +8445,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Accept Invitation",
         "tags": [
           "organizations"
@@ -8259,6 +8471,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get Me",
         "tags": [
           "auth"
@@ -8298,6 +8515,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Update Profile",
         "tags": [
           "auth"
@@ -8320,6 +8542,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get My Closer Space",
         "tags": [
           "closers"
@@ -8359,6 +8586,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Update Closer Payout",
         "tags": [
           "closers"
@@ -8399,6 +8631,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Join Closer Program",
         "tags": [
           "closers"
@@ -8441,6 +8678,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Change Email",
         "tags": [
           "auth"
@@ -8476,6 +8718,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Change Password",
         "tags": [
           "auth"
@@ -8536,6 +8783,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Create Organization",
         "tags": [
           "organizations"
@@ -8579,6 +8831,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get Organization",
         "tags": [
           "organizations"
@@ -8630,6 +8887,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Update Organization",
         "tags": [
           "organizations"
@@ -8673,6 +8935,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get Action Plan",
         "tags": [
           "diagnostic"
@@ -8736,6 +9003,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Update Action Plan Item",
         "tags": [
           "diagnostic"
@@ -8780,6 +9052,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get Client Billing",
         "tags": [
           "billing"
@@ -8824,6 +9101,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get Organization Catalog",
         "tags": [
           "billing"
@@ -8878,6 +9160,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Start Checkout",
         "tags": [
           "billing"
@@ -8932,6 +9219,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get Checkout",
         "tags": [
           "billing"
@@ -8975,6 +9267,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "List Organization Diagnostics",
         "tags": [
           "diagnostic"
@@ -9046,6 +9343,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Claim Diagnostic",
         "tags": [
           "diagnostic"
@@ -9089,6 +9391,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get Entitlements",
         "tags": [
           "catalog"
@@ -9132,6 +9439,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "List Invitations",
         "tags": [
           "organizations"
@@ -9184,6 +9496,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Invite Member",
         "tags": [
           "organizations"
@@ -9230,6 +9547,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Cancel Invitation",
         "tags": [
           "organizations"
@@ -9273,6 +9595,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "List Organization Members",
         "tags": [
           "organizations"
@@ -9320,6 +9647,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Remove Member",
         "tags": [
           "organizations"
@@ -9363,6 +9695,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get Passport",
         "tags": [
           "passport"
@@ -9407,6 +9744,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get Performance",
         "tags": [
           "performance"
@@ -9450,6 +9792,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "List Purchase Requests",
         "tags": [
           "billing"
@@ -9502,6 +9849,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Create Purchase Request",
         "tags": [
           "billing"
@@ -9545,6 +9897,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Get Project",
         "tags": [
           "projects"
@@ -9588,6 +9945,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Approve",
         "tags": [
           "projects"
@@ -9642,6 +10004,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Save Brief",
         "tags": [
           "projects"
@@ -9695,6 +10062,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Request Revision",
         "tags": [
           "projects"
@@ -9749,6 +10121,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
         "summary": "Submit Brief",
         "tags": [
           "projects"

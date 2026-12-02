@@ -102,7 +102,7 @@ async def start_diagnostic(
     body: StartDiagnosticRequest | None = None,
 ) -> StartDiagnosticResponse:
     limiter: RateLimiter = request.app.state.rate_limiter
-    limiter.hit(f"diagnostic:start:{client.ip}", START_PER_IP)
+    limiter.hit_per_ip("diagnostic:start", client.ip, client.peer_ip, START_PER_IP)
     source = body.source.model_dump(exclude_none=True) if body and body.source else None
     started = await service.start(source or None)
     return StartDiagnosticResponse(

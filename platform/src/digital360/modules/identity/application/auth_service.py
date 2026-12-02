@@ -44,6 +44,8 @@ class ClientInfo:
 
     ip: str | None = None
     user_agent: str | None = None
+    # Dernier maillon réseau (ajouté par le proxy Render) : sert à la limitation de débit
+    peer_ip: str | None = None
 
 
 @dataclass(frozen=True)

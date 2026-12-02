@@ -1,6 +1,7 @@
 import uuid
 
 import pytest
+from starlette.requests import Request
 
 from digital360.core.csrf import is_valid_csrf, new_csrf_token
 from digital360.core.errors import AppError
@@ -10,7 +11,8 @@ from digital360.core.pagination import (
     decode_cursor,
     encode_cursor,
 )
-from digital360.core.rate_limit import Limit, RateLimitedError, RateLimiter
+from digital360.core.rate_limit import PEER_LIMIT_FACTOR, Limit, RateLimitedError, RateLimiter
+from digital360.modules.identity.api.dependencies import network_peer_ip
 from digital360.modules.identity.domain.passwords import password_problems
 
 # ── Mots de passe ──
@@ -93,6 +95,47 @@ def test_should_count_keys_independently_and_support_reset() -> None:
     limiter.hit("b", limit)
     limiter.reset("a")
     limiter.hit("a", limit)
+
+
+def test_should_block_forged_forwarded_ips_once_peer_limit_is_reached() -> None:
+    limiter = RateLimiter(FakeClock())
+    limit = Limit(max_hits=1, window_seconds=60)
+
+    # Chaque appel forge une IP différente : seule la limite par pair réseau l'arrête
+    for n in range(PEER_LIMIT_FACTOR):
+        limiter.hit_per_ip("register", f"10.0.0.{n}", "203.0.113.7", limit)
+    with pytest.raises(RateLimitedError):
+        limiter.hit_per_ip("register", "10.0.1.1", "203.0.113.7", limit)
+
+
+def test_should_keep_per_ip_limit_for_visitors_sharing_a_proxy_peer() -> None:
+    limiter = RateLimiter(FakeClock())
+    limit = Limit(max_hits=1, window_seconds=60)
+
+    limiter.hit_per_ip("login", "198.51.100.1", "76.76.21.1", limit)
+    limiter.hit_per_ip("login", "198.51.100.2", "76.76.21.1", limit)
+    with pytest.raises(RateLimitedError):
+        limiter.hit_per_ip("login", "198.51.100.1", "76.76.21.1", limit)
+
+
+def _request_with_forwarded_for(value: str | None) -> Request:
+    headers = [(b"x-forwarded-for", value.encode())] if value is not None else []
+    return Request({"type": "http", "headers": headers, "client": ("10.1.2.3", 1234)})
+
+
+@pytest.mark.parametrize(
+    ("forwarded_for", "expected"),
+    [
+        ("1.1.1.1, 198.51.100.9", "198.51.100.9"),
+        ("198.51.100.9", "198.51.100.9"),
+        ("", "10.1.2.3"),
+        (None, "10.1.2.3"),
+    ],
+)
+def test_should_take_last_forwarded_hop_as_network_peer(
+    forwarded_for: str | None, expected: str
+) -> None:
+    assert network_peer_ip(_request_with_forwarded_for(forwarded_for)) == expected
 
 
 # ── Pagination ──
