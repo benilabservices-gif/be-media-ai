@@ -525,7 +525,8 @@
     let passportData = null;
     let actionPlanData = null;
     let catalogData = null;
-    let currentCurrency = 'XOF';
+    // null au départ : l'API choisit d'après le pays du visiteur (prix Europe hors d'Afrique)
+    let currentCurrency = null;
     let diagConsents = { privacy: false, marketing_email: false, marketing_whatsapp: false };
 
     // ── Currency helpers ──
@@ -543,11 +544,17 @@
         return new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA HT';
     }
 
+    function syncCurrencyButtons() {
+        // Le XAF s'affiche aussi en FCFA : même bouton que le XOF
+        const shown = currentCurrency === 'EUR' ? 'EUR' : 'XOF';
+        document.querySelectorAll('.currency-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.cur === shown);
+        });
+    }
+
     async function setCurrency(cur) {
         currentCurrency = cur;
-        document.querySelectorAll('.currency-btn').forEach(b => {
-            b.classList.toggle('active', b.dataset.cur === cur);
-        });
+        syncCurrencyButtons();
         // Les prix de chaque devise viennent de l'API (conversion par parité fixe côté serveur)
         await loadCatalog();
         renderPlanPricingCta();
@@ -672,6 +679,8 @@
     async function loadCatalog() {
          try {
              catalogData = await api.getCatalog(currentCurrency);
+             currentCurrency = catalogData.currency;
+             syncCurrencyButtons();
              renderPricing();
          } catch (e) {
              console.warn('[D360] Catalogue non chargé, utilisation des valeurs par défaut', e);
