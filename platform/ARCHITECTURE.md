@@ -1142,7 +1142,7 @@ Le marché visé en premier est l'Afrique de l'Ouest francophone (par exemple la
 |---|---|
 | Source de vérité | `GET /api/v1/openapi.json`. Toute évolution d'API passe par une PR qui modifie les schémas Pydantic, et l'OpenAPI suit automatiquement. |
 | Types | Génération de `digital360/js/api/types.d.ts` via `openapi-typescript`, utilisable en JSDoc (`/** @type {import('./api/types').components['schemas']['Score']} */`) dans le code vanilla de Kilo. Aucune maintenance manuelle. |
-| Client HTTP | Un module unique `digital360/js/api/client.js` (fetch, `credentials: 'include'`, header CSRF, gestion de `problem+json`, `Idempotency-Key` sur les POST critiques). |
+| Client HTTP | Prévu : un module unique `digital360/js/api/client.js` (fetch, `credentials: 'include'`, header CSRF, gestion de `problem+json`, `Idempotency-Key` sur les POST critiques). État au 2026-12-02 : chaque page embarque son propre client ; le module, jamais chargé, a été supprimé. |
 | Enums | Exposées dans l'OpenAPI : statuts, priorités, rôles, `item_key` du Passport. Les libellés français d'affichage vivent côté frontend (`labels.js`), les valeurs viennent de l'API. |
 | Permissions | `GET /me` renvoie les permissions effectives par organisation. L'UI masque les actions non permises, et `transitions/available` pilote les boutons de workflow. |
 | Entitlements | `GET /orgs/{id}/entitlements` pilote l'affichage « Activer ce module » ou le module actif. |
