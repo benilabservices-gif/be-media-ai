@@ -3,8 +3,15 @@
 from pathlib import Path
 
 import pytest
+from starlette.requests import Request
 
-from digital360.modules.catalog.domain.models import Catalog, Currency, is_african_number
+from digital360.modules.catalog.api.routes import visitor_country
+from digital360.modules.catalog.domain.models import (
+    AFRICAN_COUNTRIES,
+    Catalog,
+    Currency,
+    is_african_number,
+)
 from digital360.modules.diagnostics.domain.seeds import load_catalog, load_questionnaire
 
 
@@ -108,3 +115,51 @@ def test_should_list_european_countries_in_questionnaire() -> None:
     values = {option.value for option in country.options}
 
     assert {"BE", "CH", "LU", "MC", "DE", "ES", "IT", "PT", "NL", "GB", "CA"} <= values
+
+
+# ── Devise affichée à un visiteur anonyme, d'après le pays de son adresse IP ──
+
+
+@pytest.mark.parametrize(
+    ("country", "expected"),
+    [
+        ("CI", Currency.XOF),  # pays configuré
+        ("CM", Currency.XAF),
+        ("FR", Currency.EUR),
+        ("US", Currency.EUR),  # hors d'Afrique, non configuré : prix Europe
+        ("JP", Currency.EUR),
+        ("RE", Currency.EUR),  # La Réunion : département français
+        ("NG", Currency.XOF),  # Afrique, non configuré : devise par défaut
+        ("MA", Currency.XOF),
+        (None, Currency.XOF),  # pays inconnu
+    ],
+)
+def test_should_pick_visitor_currency_from_ip_country(
+    catalog: Catalog, country: str | None, expected: Currency
+) -> None:
+    assert catalog.visitor_currency(country) is expected
+
+
+def test_should_list_every_african_country() -> None:
+    assert len(AFRICAN_COUNTRIES) == 55  # 54 États + Sahara occidental
+    assert {"CI", "SN", "CM", "ZA", "EG", "MA"} <= AFRICAN_COUNTRIES
+    assert not {"FR", "RE", "YT", "US"} & AFRICAN_COUNTRIES
+
+
+@pytest.mark.parametrize(
+    ("header", "expected"),
+    [
+        ("FR", "FR"),
+        ("ci", "CI"),
+        (" US ", "US"),
+        ("", None),
+        (None, None),
+        ("FRA", None),
+        ("1A", None),
+    ],
+)
+def test_should_read_visitor_country_from_vercel_header(
+    header: str | None, expected: str | None
+) -> None:
+    headers = [(b"x-vercel-ip-country", header.encode())] if header is not None else []
+    assert visitor_country(Request({"type": "http", "headers": headers})) == expected

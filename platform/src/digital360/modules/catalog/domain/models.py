@@ -32,6 +32,69 @@ _AFRICAN_DIAL_PREFIXES = frozenset(
 )
 
 
+# Codes ISO 3166-1 des 54 États africains et du Sahara occidental. La Réunion (RE) et
+# Mayotte (YT), départements français, n'en font pas partie : prix Europe.
+AFRICAN_COUNTRIES = frozenset(
+    [
+        "DZ",
+        "AO",
+        "BJ",
+        "BW",
+        "BF",
+        "BI",
+        "CV",
+        "CM",
+        "CF",
+        "TD",
+        "KM",
+        "CG",
+        "CD",
+        "CI",
+        "DJ",
+        "EG",
+        "GQ",
+        "ER",
+        "SZ",
+        "ET",
+        "GA",
+        "GM",
+        "GH",
+        "GN",
+        "GW",
+        "KE",
+        "LS",
+        "LR",
+        "LY",
+        "MG",
+        "MW",
+        "ML",
+        "MR",
+        "MU",
+        "MA",
+        "MZ",
+        "NA",
+        "NE",
+        "NG",
+        "RW",
+        "ST",
+        "SN",
+        "SC",
+        "SL",
+        "SO",
+        "ZA",
+        "SS",
+        "SD",
+        "TZ",
+        "TG",
+        "TN",
+        "UG",
+        "ZM",
+        "ZW",
+        "EH",
+    ]
+)
+
+
 def is_african_number(number: str) -> bool:
     """Numéro E.164 (« +2290190493132 ») d'un pays d'Afrique."""
     digits = number.removeprefix("+")
@@ -179,6 +242,21 @@ class Catalog(_Frozen):
         ):
             return self.outside_africa_currency
         return self.currency_by_country.get(country or "", self.default_currency)
+
+    def visitor_currency(self, country: str | None) -> Currency:
+        """Devise affichée à un visiteur anonyme, d'après le pays de son adresse IP.
+
+        Pays configuré : sa devise ; hors d'Afrique : prix Europe ; sinon devise par défaut.
+        """
+        if country in self.currency_by_country:
+            return self.currency_by_country[country]
+        if (
+            self.outside_africa_currency is not None
+            and country
+            and country not in AFRICAN_COUNTRIES
+        ):
+            return self.outside_africa_currency
+        return self.default_currency
 
 
 def resolve_entitlements(

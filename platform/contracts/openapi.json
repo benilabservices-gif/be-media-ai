@@ -809,6 +809,17 @@
             },
             "title": "Products",
             "type": "array"
+          },
+          "visitor_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visitor Country"
           }
         },
         "required": [
@@ -10134,7 +10145,7 @@
     },
     "/api/v1/public/catalog": {
       "get": {
-        "description": "Vitrine publique : la devise est libre ; la facturation, elle, l'impose (/orgs/…/catalog).",
+        "description": "Vitrine publique : la devise est libre ; la facturation, elle, l'impose (/orgs/…/catalog).\n\nSans devise demandée, celle du pays du visiteur : prix Europe hors d'Afrique.",
         "operationId": "get_catalog_api_v1_public_catalog_get",
         "parameters": [
           {

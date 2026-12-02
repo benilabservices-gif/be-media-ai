@@ -25,6 +25,9 @@ router = APIRouter(tags=["catalog"])
 admin_router = APIRouter(prefix="/admin", tags=["admin"])
 
 
+VISITOR_COUNTRY_HEADER = "x-vercel-ip-country"
+
+
 def get_catalog_service(request: Request) -> CatalogService:
     service: CatalogService = request.app.state.catalog_service
     return service
@@ -60,6 +63,8 @@ class CatalogOut(BaseModel):
     currency: str
     available_currencies: list[str]
     products: list[ProductOut]
+    # Vitrine publique : pays détecté d'après l'adresse IP (ex. « FR »), sinon null
+    visitor_country: str | None = None
 
 
 class EntitlementOut(BaseModel):
@@ -101,15 +106,29 @@ class OverrideList(BaseModel):
 
 @public_router.get("/catalog", response_model=CatalogOut)
 async def get_catalog(
-    service: Service, currency: Annotated[Currency | None, Query()] = None
+    request: Request, service: Service, currency: Annotated[Currency | None, Query()] = None
 ) -> CatalogOut:
-    """Vitrine publique : la devise est libre ; la facturation, elle, l'impose (/orgs/…/catalog)."""
-    return to_catalog_out(await service.public_catalog(currency))
+    """Vitrine publique : la devise est libre ; la facturation, elle, l'impose (/orgs/…/catalog).
+
+    Sans devise demandée, celle du pays du visiteur : prix Europe hors d'Afrique.
+    """
+    return to_catalog_out(await service.public_catalog(currency, visitor_country(request)))
+
+
+def visitor_country(request: Request) -> str | None:
+    """Pays de l'adresse IP, posé par Vercel sur les requêtes qu'il relaie vers l'API.
+
+    Forgeable en appelant l'API en direct : sans conséquence, il ne règle que l'affichage
+    de la vitrine, jamais la facturation.
+    """
+    country = request.headers.get(VISITOR_COUNTRY_HEADER, "").strip().upper()
+    return country if len(country) == 2 and country.isalpha() else None
 
 
 def to_catalog_out(view: CatalogView) -> CatalogOut:
     return CatalogOut(
         currency=view.currency.value,
+        visitor_country=view.visitor_country,
         available_currencies=[item.value for item in view.available_currencies],
         products=[
             ProductOut(

@@ -58,6 +58,8 @@ class CatalogView:
     currency: Currency
     available_currencies: list[Currency]
     products: list[Product]
+    # Pays de l'adresse IP du visiteur (vitrine publique), quand l'hébergeur le fournit
+    visitor_country: str | None = None
 
 
 @dataclass(frozen=True)
@@ -81,7 +83,9 @@ class CatalogService:
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
         self._session_factory = session_factory
 
-    async def public_catalog(self, currency: Currency | None) -> CatalogView:
+    async def public_catalog(
+        self, currency: Currency | None, visitor_country: str | None = None
+    ) -> CatalogView:
         async with self._session_factory() as session:
             catalog = await current_catalog(session)
         public = [product for product in catalog.products if product.public]
@@ -92,7 +96,8 @@ class CatalogService:
         ]
         return CatalogView(
             catalog=catalog,
-            currency=currency or catalog.default_currency,
+            currency=currency or catalog.visitor_currency(visitor_country),
+            visitor_country=visitor_country,
             available_currencies=available,
             products=public,
         )
