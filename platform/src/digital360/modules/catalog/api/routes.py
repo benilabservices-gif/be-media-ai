@@ -25,6 +25,9 @@ router = APIRouter(tags=["catalog"])
 admin_router = APIRouter(prefix="/admin", tags=["admin"])
 
 
+# Vercel ne transmet pas ses en-têtes de géolocalisation aux API externes : vercel.json
+# capture x-vercel-ip-country et l'ajoute en paramètre de requête au catalogue public.
+VISITOR_COUNTRY_PARAM = "visitor_country"
 VISITOR_COUNTRY_HEADER = "x-vercel-ip-country"
 
 
@@ -116,12 +119,15 @@ async def get_catalog(
 
 
 def visitor_country(request: Request) -> str | None:
-    """Pays de l'adresse IP, posé par Vercel sur les requêtes qu'il relaie vers l'API.
+    """Pays de l'adresse IP, ajouté par le relais Vercel (paramètre, à défaut en-tête).
 
+    Vercel ajoute son paramètre après ceux du client : la dernière valeur l'emporte.
     Forgeable en appelant l'API en direct : sans conséquence, il ne règle que l'affichage
     de la vitrine, jamais la facturation.
     """
-    country = request.headers.get(VISITOR_COUNTRY_HEADER, "").strip().upper()
+    values = request.query_params.getlist(VISITOR_COUNTRY_PARAM)
+    raw = values[-1] if values else request.headers.get(VISITOR_COUNTRY_HEADER, "")
+    country = raw.strip().upper()
     return country if len(country) == 2 and country.isalpha() else None
 
 

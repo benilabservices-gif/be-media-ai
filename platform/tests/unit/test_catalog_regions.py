@@ -162,4 +162,19 @@ def test_should_read_visitor_country_from_vercel_header(
     header: str | None, expected: str | None
 ) -> None:
     headers = [(b"x-vercel-ip-country", header.encode())] if header is not None else []
-    assert visitor_country(Request({"type": "http", "headers": headers})) == expected
+    request = Request({"type": "http", "headers": headers, "query_string": b""})
+    assert visitor_country(request) == expected
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        (b"visitor_country=FR", "FR"),
+        (b"currency=EUR&visitor_country=us", "US"),
+        (b"visitor_country=XX&visitor_country=BJ", "BJ"),  # la valeur ajoutée par Vercel gagne
+        (b"visitor_country=France", None),
+    ],
+)
+def test_should_read_visitor_country_added_by_vercel_relay(query: bytes, expected: str) -> None:
+    request = Request({"type": "http", "headers": [], "query_string": query})
+    assert visitor_country(request) == expected
