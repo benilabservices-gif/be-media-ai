@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /forgot-password.html
+Disallow: /reset-password.html
+Disallow: /api/
+
+Sitemap: https://digital360.bemedia-ai.online/sitemap.xml

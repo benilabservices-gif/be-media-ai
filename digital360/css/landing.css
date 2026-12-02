@@ -238,7 +238,7 @@
 .module-card:hover { border-color: var(--border-strong); }
 .module-card .module-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
 .module-card .module-name { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
-.module-card .module-status { font-size: 11px; color: var(--text-muted); }
+.module-card .module-status { font-size: 11px; color: var(--text-secondary); }
 .module-card.available { border-color: rgba(127,181,168,0.3); }
 
 /* ── Plan Timeline ── */

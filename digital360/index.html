@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BENILAB Digital360 — De votre présence digitale à votre croissance</title>
     <meta name="description" content="Diagnostic digital gratuit pour TPE/PME. Site web, visibilité, acquisition, conversion et fidélisation.">
+    <link rel="canonical" href="https://digital360.bemedia-ai.online/">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="BENILAB Digital360">
+    <meta property="og:url" content="https://digital360.bemedia-ai.online/">
+    <meta property="og:title" content="BENILAB Digital360 — De votre présence digitale à votre croissance">
+    <meta property="og:description" content="Diagnostic digital gratuit pour TPE/PME. Site web, visibilité, acquisition, conversion et fidélisation.">
+    <meta property="og:image" content="https://digital360.bemedia-ai.online/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -90,6 +102,7 @@
           <a href="#" onclick="toggleMobileMenu();handleLogout();return false;" id="mobileLogoutBtn" style="display:none;">Déconnexion</a>
      </div>
 
+    <main>
     <!-- ═══════════════ PAGE: LANDING ═══════════════ -->
     <div class="page active" id="page-landing">
 
@@ -394,6 +407,7 @@
             </div>
         </div>
     </div>
+    </main>
 
     <!-- ═══════════════ JAVASCRIPT ═══════════════ -->
     <script>
@@ -1989,11 +2003,11 @@
                 <p style="color:var(--text-muted);font-size:14px;margin-bottom:1.5rem;">Accédez à votre espace client ou admin.</p>
                 <form onsubmit="handleLogin(event)">
                     <div class="form-group">
-                        <label class="form-label">Email</label>
+                        <label class="form-label" for="authLoginEmail">Email</label>
                         <input type="email" class="form-input" id="authLoginEmail" required placeholder="vous@entreprise.com">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Mot de passe</label>
+                        <label class="form-label" for="authLoginPassword">Mot de passe</label>
                         <input type="password" class="form-input" id="authLoginPassword" required placeholder="••••••••">
                     </div>
                     <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.5rem;">Se connecter</button>
@@ -2011,15 +2025,15 @@
                 <p style="color:var(--text-muted);font-size:14px;margin-bottom:1.5rem;">Créez votre compte BENILAB Digital360.</p>
                 <form onsubmit="handleRegister(event)">
                     <div class="form-group">
-                        <label class="form-label">Nom complet</label>
+                        <label class="form-label" for="authRegName">Nom complet</label>
                         <input type="text" class="form-input" id="authRegName" required placeholder="Awa Koné">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Email</label>
+                        <label class="form-label" for="authRegEmail">Email</label>
                         <input type="email" class="form-input" id="authRegEmail" required placeholder="vous@entreprise.com">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Mot de passe</label>
+                        <label class="form-label" for="authRegPassword">Mot de passe</label>
                         <input type="password" class="form-input" id="authRegPassword" required placeholder="10 caractères minimum">
                     </div>
                     <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.5rem;">S'inscrire</button>
