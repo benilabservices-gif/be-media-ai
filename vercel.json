@@ -21,11 +21,10 @@
       "headers": { "X-Robots-Tag": "noindex, nofollow" },
       "continue": true
     },
-    { "src": "/__geo-echo", "dest": "https://httpbin.org/anything" },
     {
-      "src": "/__geo-has",
+      "src": "/api/v1/public/catalog",
       "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "(?<country>[A-Z]{2})" }],
-      "dest": "https://httpbin.org/anything?c=$country"
+      "dest": "https://digital360-api.onrender.com/api/v1/public/catalog?visitor_country=$country"
     },
     { "src": "/api/v1/(.*)", "dest": "https://digital360-api.onrender.com/api/v1/$1" },
     {
