@@ -3,6 +3,24 @@
   "buildCommand": null,
   "outputDirectory": ".",
   "routes": [
+    {
+      "src": "/(.*)",
+      "has": [{ "type": "host", "value": "digital360.bemedia-ai.online" }],
+      "headers": {
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "X-Frame-Options": "DENY",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(admin|dashboard|forgot-password|reset-password)\\.html",
+      "has": [{ "type": "host", "value": "digital360.bemedia-ai.online" }],
+      "headers": { "X-Robots-Tag": "noindex, nofollow" },
+      "continue": true
+    },
     { "src": "/api/v1/(.*)", "dest": "https://digital360-api.onrender.com/api/v1/$1" },
     {
       "src": "/digital360(?:/(.*))?",
