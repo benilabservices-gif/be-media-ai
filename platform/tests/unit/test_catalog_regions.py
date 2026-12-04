@@ -17,7 +17,7 @@ from digital360.modules.diagnostics.domain.seeds import load_catalog, load_quest
 
 @pytest.fixture(scope="module")
 def catalog() -> Catalog:
-    return load_catalog(Path("config/seeds/catalog.v6.yaml"))
+    return load_catalog(Path("config/seeds/catalog.v7.yaml"))
 
 
 @pytest.mark.parametrize(
@@ -90,12 +90,20 @@ def test_should_keep_african_prices_unchanged(catalog: Catalog) -> None:
         if (price := product.price_in(Currency.XOF))
     }
 
+    # v7 : Start passe de 109 900 à 199 900 FCFA HT
     assert prices == {
-        "DIGITAL_START": 109900,
+        "DIGITAL_START": 199900,
         "DIGITAL_ESSENTIAL": 45000,
         "DIGITAL_GROWTH": 75000,
         "DIGITAL_PERFORMANCE": 150000,
     }
+
+
+def test_should_derive_central_africa_start_price_from_west_africa(catalog: Catalog) -> None:
+    start = catalog.product("DIGITAL_START")
+    assert start is not None
+    price = catalog.price_for(start, Currency.XAF)
+    assert price is not None and price.amount == 199900
 
 
 @pytest.mark.parametrize(
