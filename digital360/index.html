@@ -767,9 +767,9 @@
         const el = document.getElementById('planPricingCta');
         if (catalogData) {
             const start = catalogData.products.find(p => p.code === 'DIGITAL_START');
-             el.textContent = start ? formatPrice(start.price, start.price?.currency) : formatPrice({ amount: 109900, currency: 'XOF' });
+             el.textContent = start ? formatPrice(start.price, start.price?.currency) : formatPrice({ amount: 199900, currency: 'XOF' });
         } else {
-             el.textContent = formatPrice({ amount: 109900, currency: 'XOF' });
+             el.textContent = formatPrice({ amount: 199900, currency: 'XOF' });
         }
     }
 
